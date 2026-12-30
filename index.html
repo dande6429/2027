@@ -296,6 +296,7 @@ $("corps").addEventListener("click",e=>{
 });
 
 /* ---------- Envoi par mail (FormSubmit) ---------- */
+const DELAI = 75000; // FormSubmit est parfois très lent à répondre
 async function envoyer(){
   if(envoi) return;
   if(!EMAIL){
@@ -304,22 +305,31 @@ async function envoyer(){
   }
   envoi = true; $("erreur").textContent = "";
   $("suivant").disabled = $("retour").disabled = true; $("suivant").textContent = "Envoi en cours…";
+  const patience = setTimeout(()=>{ $("aide").hidden = false; $("aide").textContent = "Le messager est en route, cela peut prendre une minute. Gardez la page ouverte."; $("aide").scrollIntoView({block:"center"}); },6000);
   const donnees = {_subject:"Lola a dit oui !", _template:"table", _captcha:"false"};
   QUESTIONS.forEach(q=>donnees[q.id] = resume(q));
-  const stop = new AbortController(), minuteur = setTimeout(()=>stop.abort(),20000);
+  const stop = new AbortController(), minuteur = setTimeout(()=>stop.abort(),DELAI);
   try{
     const r = await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(EMAIL),{
       method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"}, body:JSON.stringify(donnees), signal:stop.signal});
-    const j = await r.json();
-    if(!r.ok || String(j.success)!=="true") throw new Error(j.message||r.status);
+    const brut = await r.text();
+    let j = null; try{ j = JSON.parse(brut); }catch(_){}
+    if(!r.ok || (j && String(j.success)!=="true")){
+      const refus = new Error((j && j.message) || "réponse "+r.status); refus.net = r.status<500; throw refus;
+    }
+    if(!j) throw new Error("réponse illisible");
     $("questionnaire").hidden = true; $("fin").hidden = false;
     document.body.classList.add("envoye"); scrollTo(0,0); $("titreFin").focus({preventScroll:true});
   }catch(x){
     console.error("Envoi impossible :",x);
-    $("erreur").textContent = "L’envoi n’a pas abouti. Vos réponses sont toujours là : réessayez, ou partagez-les par message.";
+    const detail = x.name==="AbortError" ? "délai dépassé" : x.message;
+    $("erreur").textContent = (x.net
+      ? "L’envoi n’a pas abouti. Vos réponses sont toujours là : réessayez, ou partagez-les par message."
+      : "Vos réponses sont peut-être déjà parties, mais je n’ai pas reçu la confirmation. Pour être sûre, partagez-les aussi par message.")
+      + " (Détail : "+detail+")";
     $("partager").hidden = false; $("suivant").textContent = "Réessayer";
   }finally{
-    clearTimeout(minuteur); envoi = false; $("suivant").disabled = $("retour").disabled = false;
+    clearTimeout(minuteur); clearTimeout(patience); $("aide").hidden = true; envoi = false; $("suivant").disabled = $("retour").disabled = false;
   }
 }
 $("partager").addEventListener("click",async()=>{
