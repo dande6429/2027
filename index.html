@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Une invitation pour Lola</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/grenze-gotisch@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/700.css">
+<style>
+:root{
+  --ciel:#f6bdd3; --encre:#35105a; --chateau:#6d3aa0; --colline:#55278a;
+  --framboise:#b3124f; --lumiere:#ffd45c; --voile:rgba(255,255,255,.45); --trait:rgba(53,16,90,.45);
+}
+body.nuit{
+  --ciel:#2c1766; --encre:#fff3f8; --chateau:#170a3d; --colline:#0f0630;
+  --voile:rgba(255,255,255,.09); --trait:rgba(255,243,248,.45);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#2c1766}
+body{
+  margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden;
+  background:var(--ciel); color:var(--encre); transition:background-color 1.2s, color .6s;
+  font:400 1.2rem/1.45 "Alegreya Sans", "Trebuchet MS", sans-serif;
+}
+main{position:relative; z-index:1; flex:1; width:100%; max-width:42rem; margin:0 auto; padding:clamp(1.5rem,6vh,4rem) 1.4rem 1.5rem; display:flex; flex-direction:column; justify-content:center}
+h1,h2{font-family:"Grenze Gotisch","Palatino Linotype",serif; font-weight:600; margin:0; text-wrap:balance; outline:none}
+h1{font-size:clamp(2.5rem,10.5vw,4.4rem); line-height:1}
+h2{font-size:clamp(2.2rem,8.5vw,3.2rem); line-height:1.05}
+p{margin:.6rem 0 0}
+button,input,textarea{font:inherit; color:inherit}
+button{cursor:pointer; touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lumiere); outline-offset:3px; box-shadow:0 0 0 3px #35105a}
+.btn{min-height:3.2rem; padding:.55rem 1.7rem; border-radius:.5rem; font-weight:700; font-size:1.3rem; border:2px solid transparent}
+.plein{background:var(--framboise); color:#fff}
+.nuit .plein{background:var(--lumiere); color:#35105a}
+.creux{background:var(--ciel); border-color:var(--trait)}
+.btn:disabled{opacity:.5; cursor:default}
+.rangee{display:flex; flex-wrap:wrap; gap:.9rem; margin-top:1.8rem}
+#oui{transition:transform .35s cubic-bezier(.3,1.5,.5,1); transform-origin:left center}
+#non.fuite{position:fixed; z-index:5; margin:0; transition:left .3s ease-out, top .3s ease-out}
+#mot{min-height:3em}
+fieldset{border:0; padding:0; margin:1.3rem 0 0; min-width:0}
+.choix{display:flex; flex-wrap:wrap; gap:.6rem}
+.choix label{position:relative; cursor:pointer}
+.choix input{position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer}
+.choix span{display:block; padding:.55rem 1rem; border-radius:.5rem; background:var(--voile); border:2px solid transparent}
+.choix input:checked + span{background:var(--lumiere); color:#35105a; font-weight:700}
+.choix input:focus-visible + span{outline:3px solid #fff; outline-offset:2px}
+.champ{display:block; margin-top:1.1rem}
+.champ input,.champ textarea{
+  display:block; width:100%; margin-top:.35rem; padding:.65rem .8rem; min-height:3.1rem;
+  background:var(--voile); border:2px solid var(--trait); border-radius:.5rem; color-scheme:dark;
+}
+.champ textarea{min-height:7rem; resize:vertical}
+.erreur{font-weight:700; color:var(--lumiere)}
+dl{margin:1.2rem 0 0}
+dl>div{display:grid; grid-template-columns:1fr auto; gap:0 1rem; padding:.6rem 0; border-top:1px solid rgba(255,243,248,.25)}
+dt{opacity:.8; font-size:1.05rem}
+dd{margin:0; font-weight:700; grid-column:1; overflow-wrap:anywhere; white-space:pre-line}
+dl button{grid-column:2; grid-row:1/3; align-self:center; background:none; border:0; text-decoration:underline; text-underline-offset:.2em; min-height:2.75rem; padding:0 .3rem}
+#chateau{display:block; flex:none; width:100%; height:clamp(170px,31vh,290px); overflow:visible; pointer-events:none}
+.pierre{fill:var(--chateau); transition:fill 1.2s}
+.sol{fill:var(--colline); transition:fill 1.2s}
+.toit{fill:var(--framboise)}
+.fen{fill:var(--colline); transition:fill .6s}
+.fen.allumee{fill:var(--lumiere)}
+#drapeau{opacity:0; transform:translateY(46px); transition:transform 1.4s cubic-bezier(.2,.8,.3,1), opacity .3s}
+.envoye #drapeau{opacity:1; transform:none}
+#etoiles{opacity:0; transition:opacity 1.6s; fill:#fff}
+.nuit #etoiles{opacity:.8}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main>
+  <section id="invitation">
+    <h1 id="question">Voudriez-vous, ma chère princesse, faire un date en ma compagnie en 2027 ?</h1>
+    <div class="rangee">
+      <button class="btn plein" id="oui" type="button">Oui</button>
+      <button class="btn creux" id="non" type="button">Non</button>
+    </div>
+    <p id="mot" role="status"></p>
+  </section>
+
+  <form id="questionnaire" hidden novalidate>
+    <p id="progression" class="sr" role="status"></p>
+    <h2 id="titre" tabindex="-1"></h2>
+    <p id="aide"></p>
+    <div id="corps"></div>
+    <p id="erreur" class="erreur" role="alert"></p>
+    <div class="rangee">
+      <button class="btn plein" id="suivant" type="submit">Continuer</button>
+      <button class="btn creux" id="retour" type="button">Retour</button>
+      <button class="btn creux" id="partager" type="button" hidden>Partager mes réponses</button>
+    </div>
+  </form>
+
+  <section id="fin" hidden>
+    <h2 id="titreFin" tabindex="-1">C’est noté, princesse.</h2>
+    <p>Vos réponses sont bien parties. Il ne vous reste plus qu’à attendre le grand jour, je m’occupe du reste.</p>
+  </section>
+</main>
+
+<svg id="chateau" viewBox="0 0 400 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <g id="etoiles"></g>
+  <g id="drapeau">
+    <rect x="198.5" y="-22" width="3" height="50" fill="#fff3f8"/>
+    <path d="M201 -21h36l-8 11 8 11h-36z" fill="#fff3f8"/>
+    <path d="M214 -4c-9-6-7-13-3-13 2 0 3 2 3 3 0-1 1-3 3-3 4 0 6 7-3 13z" fill="#b3124f"/>
+  </g>
+  <g class="pierre">
+    <path d="M60 215v-92h36v92zM304 215v-92h36v92z"/>
+    <path d="M112 215v-120h34v120zM254 215v-120h34v120z"/>
+    <path d="M164 215V72h72v143z"/>
+    <path d="M90 215v-62h10v9h12v-9h12v9h12v-9h12v9h12v-9h12v9h56v-9h12v9h12v-9h12v9h12v-9h12v9h12v-9h12v62z"/>
+  </g>
+  <g class="toit">
+    <path d="M54 124l24-52 24 52zM298 124l24-52 24 52z"/>
+    <path d="M105 96l24-56 24 56zM247 96l24-56 24 56z"/>
+    <path d="M155 73l45-60 45 60z"/>
+  </g>
+  <g id="fenetres">
+    <path class="fen" d="M72 152v-13a6 6 0 0 1 12 0v13z"/>
+    <path class="fen" d="M123 128v-13a6 6 0 0 1 12 0v13z"/>
+    <path class="fen" d="M123 184v-13a6 6 0 0 1 12 0v13z"/>
+    <path class="fen" d="M178 112v-15a6 6 0 0 1 12 0v15z"/>
+    <path class="fen" d="M210 112v-15a6 6 0 0 1 12 0v15z"/>
+    <path class="fen" d="M265 184v-13a6 6 0 0 1 12 0v13z"/>
+    <path class="fen" d="M265 128v-13a6 6 0 0 1 12 0v13z"/>
+    <path class="fen" d="M316 152v-13a6 6 0 0 1 12 0v13z"/>
+  </g>
+  <path class="sol" d="M-3000 240v-22H-60C60 218 90 200 200 200s140 18 260 18h2940v22z"/>
+  <path class="toit" d="M184 203v-22a16 16 0 0 1 32 0v22z"/>
+</svg>
+
+<script>
+/* ============================================================
+   À RÉGLER : mets ton adresse mail entre les guillemets.
+   (Après activation, FormSubmit te donne un code à mettre ici
+   à la place, pour que ton adresse ne soit pas visible.)
+   ============================================================ */
+const EMAIL = "ellande.morvan@gmail.com";
+
+/* Les questions : modifie, ajoute ou supprime librement.
+   type "un" = un seul choix, "plusieurs" = choix multiples,
+   "dates" = calendrier, "texte" = réponse libre.
+   Le château a 8 fenêtres : elles s'allument au fil des réponses. */
+const QUESTIONS = [
+  {id:"Date", titre:"Quel jour vous ferait plaisir ?", aide:"Une deuxième date en réserve, c’est encore mieux.", type:"dates"},
+  {id:"Moment", titre:"À quel moment de la journée ?", type:"un",
+    choix:["Le matin","L’après-midi","Le soir","Toute la journée"]},
+  {id:"Ambiance", titre:"Quelle ambiance vous tente ?", aide:"Plusieurs réponses possibles.", type:"plusieurs",
+    choix:["Romantique","Aventure","Tout en douceur","Fous rires","Culture","Chic"]},
+  {id:"Activités", titre:"Et que ferions-nous ?", aide:"Plusieurs réponses possibles.", type:"plusieurs", autre:"Une autre idée ?",
+    choix:["Balade au bord de l’océan","Coucher de soleil","Cinéma","Musée ou expo","Bowling","Escape game","Spa","Pique-nique","Surprise"]},
+  {id:"Repas", titre:"Qu’aimeriez-vous manger ?", aide:"Plusieurs réponses possibles.", type:"plusieurs", autre:"Allergies ou choses que vous n’aimez pas ?",
+    choix:["Italien","Japonais","Tapas","Crêpes","Burger","Fruits de mer","Un repas que je cuisine","Surprise"]},
+  {id:"Tenue", titre:"Quelle tenue pour l’occasion ?", type:"un",
+    choix:["Décontractée","Jolie mais confortable","Très élégante","À vous de me le dire"]},
+  {id:"Rendez-vous", titre:"Comment nous retrouvons-nous ?", type:"un",
+    choix:["Vous passez me chercher","On se rejoint sur place","On verra ensemble"]},
+  {id:"Petit mot", titre:"Un dernier mot à ajouter ?", aide:"Une envie, une contrainte, un secret. Vous pouvez aussi laisser vide.", type:"texte"}
+];
+
+const $ = id => document.getElementById(id);
+const reponses = {};
+let etape = 0, depuisRecap = false, envoi = false;
+
+/* étoiles */
+$("etoiles").innerHTML = Array.from({length:46},(_,i)=>
+  `<circle cx="${(i*197)%1500-550}" cy="${(i*67)%190-60}" r="${i%4?.9:1.6}"/>`).join("");
+
+/* ---------- Partie 1 : oui / non ---------- */
+const MOTS = [
+  "Oh, il s’est échappé. Ce bouton est un peu timide.",
+  "Encore raté. Il vous reste une dernière chance.",
+  "Le « non » a quitté le royaume. Il ne reste qu’une seule réponse."
+];
+let essais = 0;
+function placeLibre(b){
+  const l = b.offsetWidth, h = b.offsetHeight, m = 16, vw = document.documentElement.clientWidth, vh = innerHeight;
+  const avant = b.getBoundingClientRect();
+  const interdits = [$("question"),$("oui"),$("mot")].map(e=>e.getBoundingClientRect());
+  let secours = null;
+  for(let i=0;i<400;i++){
+    const x = m+Math.random()*(vw-l-2*m), y = m+Math.random()*(vh-h-2*m);
+    const touche = r => x<r.right+10 && x+l>r.left-10 && y<r.bottom+10 && y+h>r.top-10;
+    if(touche(interdits[1])) continue;
+    secours = secours || [x,y];
+    if(!interdits.some(touche) && Math.hypot(x-avant.left,y-avant.top)>110) return [x,y];
+  }
+  return secours || [m,m];
+}
+$("non").addEventListener("click",()=>{
+  const b = $("non");
+  $("mot").textContent = MOTS[essais++];
+  $("oui").style.transform = `scale(${1+essais*.12})`;
+  if(essais>=3){ b.remove(); $("oui").focus({preventScroll:true}); return; }
+  const r = b.getBoundingClientRect();
+  if(!b.classList.contains("fuite")){
+    b.style.left = r.left+"px"; b.style.top = r.top+"px";
+    document.body.append(b); b.classList.add("fuite"); b.offsetWidth;
+    b.focus({preventScroll:true});
+  }
+  const [x,y] = placeLibre(b);
+  b.style.left = x+"px"; b.style.top = y+"px";
+});
+$("oui").addEventListener("click",()=>{
+  if($("non")) $("non").remove();
+  $("invitation").hidden = true; $("questionnaire").hidden = false;
+  document.body.classList.add("nuit");
+  afficher();
+});
+
+/* ---------- Partie 2 : questions ---------- */
+const ech = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const jour = d => new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function resume(q){
+  const r = reponses[q.id] || {};
+  if(q.type==="dates") return [r.d1&&jour(r.d1), r.d2&&"ou "+jour(r.d2)].filter(Boolean).join("\n") || "Pas encore de date";
+  if(q.type==="texte") return r.texte || "Rien à ajouter";
+  return [(r.choix||[]).join(", "), r.autre && (q.id==="Repas" ? "À éviter : " : "Autre idée : ")+r.autre].filter(Boolean).join("\n");
+}
+function fenetres(){
+  document.querySelectorAll(".fen").forEach((f,i,t)=>{
+    const faites = QUESTIONS.filter(q=>reponses[q.id]).length;
+    f.classList.toggle("allumee", i < Math.round(faites/QUESTIONS.length*t.length));
+  });
+}
+function afficher(){
+  const recap = etape>=QUESTIONS.length, q = QUESTIONS[etape];
+  $("erreur").textContent = ""; $("partager").hidden = true;
+  $("retour").hidden = etape===0 && !depuisRecap;
+  $("suivant").textContent = recap ? "Envoyer mes réponses" : depuisRecap ? "Enregistrer" : "Continuer";
+  $("titre").textContent = recap ? "Tout vous convient ?" : q.titre;
+  $("aide").textContent = recap ? "" : q.aide||""; $("aide").hidden = recap || !q.aide;
+  $("progression").textContent = recap ? "Récapitulatif" : `Question ${etape+1} sur ${QUESTIONS.length}`;
+  let h = "";
+  if(recap){
+    h = "<dl>"+QUESTIONS.map((x,i)=>`<div><dt>${ech(x.id)}</dt><dd>${ech(resume(x))}</dd><button type="button" data-modif="${i}" aria-label="Modifier : ${ech(x.id)}">Modifier</button></div>`).join("")+"</dl>";
+  } else {
+    const r = reponses[q.id]||{};
+    if(q.type==="dates"){
+      const n = new Date(), auj = [n.getFullYear(),String(n.getMonth()+1).padStart(2,"0"),String(n.getDate()).padStart(2,"0")].join("-");
+      const min = auj>"2027-01-01" ? auj : "2027-01-01";
+      h = [["d1","Votre date préférée"],["d2","Une autre date possible (facultatif)"]].map(([n,t])=>
+        `<label class="champ">${t}<input type="date" name="${n}" min="${min}" max="2027-12-31" value="${r[n]||""}"></label>`).join("");
+    } else if(q.type==="texte"){
+      h = `<label class="champ"><span class="sr">Votre message</span><textarea name="texte" maxlength="1500">${ech(r.texte||"")}</textarea></label>`;
+    } else {
+      const t = q.type==="un"?"radio":"checkbox";
+      h = `<fieldset><legend class="sr">${ech(q.titre)}</legend><div class="choix">`+q.choix.map(c=>
+        `<label><input type="${t}" name="choix" value="${ech(c)}" ${(r.choix||[]).includes(c)?"checked":""}><span>${ech(c)}</span></label>`).join("")+"</div></fieldset>";
+      if(q.autre) h += `<label class="champ">${q.autre}<input type="text" name="autre" maxlength="300" value="${ech(r.autre||"")}"></label>`;
+    }
+  }
+  $("corps").innerHTML = h;
+  fenetres(); scrollTo(0,0); $("titre").focus({preventScroll:true});
+}
+function lire(){
+  const q = QUESTIONS[etape], f = new FormData($("questionnaire"));
+  const v = n => (f.get(n)||"").trim();
+  if(q.type==="dates"){
+    if([...$("corps").querySelectorAll("input")].some(i=>!i.validity.valid)) return "Choisissez une date à venir, en 2027.";
+    if(!v("d1")) return "Choisissez une date pour continuer.";
+    reponses[q.id] = {d1:v("d1"),d2:v("d2")};
+  } else if(q.type==="texte") reponses[q.id] = {texte:v("texte")};
+  else {
+    const c = f.getAll("choix"), a = v("autre");
+    if(!c.length && !(a && q.id!=="Repas")) return "Choisissez une réponse pour continuer.";
+    reponses[q.id] = {choix:c,autre:a};
+  }
+  return "";
+}
+$("questionnaire").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(etape>=QUESTIONS.length) return envoyer();
+  const err = lire();
+  if(err){ $("erreur").textContent = err; return; }
+  etape = depuisRecap ? QUESTIONS.length : etape+1; depuisRecap = false;
+  afficher();
+});
+$("retour").addEventListener("click",()=>{
+  if(envoi) return;
+  if(depuisRecap){ etape = QUESTIONS.length; depuisRecap = false; } else etape--;
+  afficher();
+});
+$("corps").addEventListener("click",e=>{
+  const b = e.target.closest("[data-modif]");
+  if(b && !envoi){ etape = +b.dataset.modif; depuisRecap = true; afficher(); }
+});
+
+/* ---------- Envoi par mail (FormSubmit) ---------- */
+async function envoyer(){
+  if(envoi) return;
+  if(!EMAIL){
+    $("erreur").textContent = "Mode test : aucune adresse mail n’est encore réglée, rien n’a été envoyé.";
+    $("partager").hidden = false; return;
+  }
+  envoi = true; $("erreur").textContent = "";
+  $("suivant").disabled = $("retour").disabled = true; $("suivant").textContent = "Envoi en cours…";
+  const donnees = {_subject:"Lola a dit oui !", _template:"table", _captcha:"false"};
+  QUESTIONS.forEach(q=>donnees[q.id] = resume(q));
+  const stop = new AbortController(), minuteur = setTimeout(()=>stop.abort(),20000);
+  try{
+    const r = await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(EMAIL),{
+      method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"}, body:JSON.stringify(donnees), signal:stop.signal});
+    const j = await r.json();
+    if(!r.ok || String(j.success)!=="true") throw new Error(j.message||r.status);
+    $("questionnaire").hidden = true; $("fin").hidden = false;
+    document.body.classList.add("envoye"); scrollTo(0,0); $("titreFin").focus({preventScroll:true});
+  }catch(x){
+    console.error("Envoi impossible :",x);
+    $("erreur").textContent = "L’envoi n’a pas abouti. Vos réponses sont toujours là : réessayez, ou partagez-les par message.";
+    $("partager").hidden = false; $("suivant").textContent = "Réessayer";
+  }finally{
+    clearTimeout(minuteur); envoi = false; $("suivant").disabled = $("retour").disabled = false;
+  }
+}
+$("partager").addEventListener("click",async()=>{
+  const texte = QUESTIONS.map(q=>`${q.id} : ${resume(q)}`).join("\n");
+  try{
+    if(navigator.share) await navigator.share({text:texte});
+    else { await navigator.clipboard.writeText(texte); $("partager").textContent = "Réponses copiées"; }
+  }catch(x){ if(x.name!=="AbortError") $("erreur").textContent = "Le partage est bloqué ici. Faites une capture d’écran de cette page."; }
+});
+</script>
+</body>
+</html>
