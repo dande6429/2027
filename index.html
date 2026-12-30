@@ -101,9 +101,7 @@ dl button{grid-column:2; grid-row:1/3; align-self:center; background:none; borde
   </form>
 
   <section id="fin" hidden>
-    <h2 id="titreFin" tabindex="-1">C’est noté, princesse.</h2>
-    <p>Vos réponses sont bien parties. Il ne vous reste plus qu’à attendre le grand jour, je m’occupe du reste.</p>
-    <p id="rappel" hidden>Et si je ne vous en reparle pas d’ici demain, faites-moi signe.</p>
+    <h2 id="titreFin" tabindex="-1">C’est envoyé, princesse.</h2>
   </section>
 </main>
 
@@ -301,8 +299,7 @@ $("corps").addEventListener("click",e=>{
    sans refus de sa part au bout de ce délai, on affiche que c'est envoyé.
    Si un refus arrive ensuite, la page revient au récapitulatif. */
 const DELAI = 12000;
-function montrerFin(confirme){
-  $("rappel").hidden = confirme;
+function montrerFin(){
   if(!$("fin").hidden) return;
   $("questionnaire").hidden = true; $("fin").hidden = false;
   document.body.classList.add("envoye"); scrollTo(0,0); $("titreFin").focus({preventScroll:true});
@@ -318,7 +315,7 @@ async function envoyer(){
   const donnees = {_subject:"Lola a dit oui !", _template:"table", _captcha:"false"};
   QUESTIONS.forEach(q=>donnees[q.id] = resume(q));
   let tard = false;
-  const minuteur = setTimeout(()=>{ tard = true; montrerFin(false); },DELAI);
+  const minuteur = setTimeout(()=>{ tard = true; montrerFin(); },DELAI);
   try{
     const r = await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(EMAIL),{
       method:"POST", keepalive:true, headers:{"Content-Type":"application/json",Accept:"application/json"}, body:JSON.stringify(donnees)});
@@ -328,7 +325,7 @@ async function envoyer(){
       const refus = new Error((j && j.message) || "réponse "+r.status); refus.net = true; throw refus;
     }
     if(!r.ok || !j) throw new Error("réponse "+r.status);
-    montrerFin(true);
+    montrerFin();
   }catch(x){
     console.error("Envoi non confirmé :",x);
     /* coupure après une longue attente : le mail est déjà parti, on garde l'écran de fin */
